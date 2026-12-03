@@ -8,11 +8,13 @@ A collection of personal skills. Each directory is a self-contained skill; its `
 | --- | --- |
 | [ai-credit-efficient-review](ai-credit-efficient-review/) | Review efficiently by focusing AI Credit on material risks |
 | [branch-tldr](branch-tldr/) | Summarize a branch or PR's committed changes in three points |
+| [drafting-tweet-from-today](drafting-tweet-from-today/) | List today's session insights, let the user choose a theme, and draft a 140-character-or-less X post |
 | [finding-unused-customizations](finding-unused-customizations/) | List custom skills and subagents unused in recent Claude Code sessions (Claude Code only) |
 | [hacker-news-digest](hacker-news-digest/) | Create a Japanese digest of yesterday's popular Hacker News stories |
 | [japanese-tech-writing](japanese-tech-writing/) | Create and revise natural, clear Japanese technical writing |
 | [natural-japanese](natural-japanese/) | Write, revise, and score natural Japanese documents (fork of coji/natural-japanese) |
 | [pr-branch-composition-check](pr-branch-composition-check/) | Verify that a PR contains commits only from specified branches or PRs |
+| [preparing-compact](preparing-compact/) | Prepare summarization instructions for the next task before `/compact` |
 | [prompt-feedback](prompt-feedback/) | Provide good / more / next action feedback on conversation prompts |
 | [resume-improver](resume-improver/) | Restructure Japanese resumes while preserving supporting evidence |
 | [semantic-commit-helper](semantic-commit-helper/) | Create a Conventional Commits message and commit staged changes |

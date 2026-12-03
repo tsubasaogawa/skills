@@ -6,21 +6,32 @@ Otherwise, print nothing and let compact proceed as usual.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
-INSTRUCTIONS_DIR = Path(__file__).resolve().parents[3] / "compact-instructions"
+
+def instructions_dir(hook_data: dict) -> Path | None:
+    project_dir = hook_data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR")
+    if not project_dir:
+        return None
+    return Path(project_dir) / ".claude" / "compact-instructions"
 
 
 def main() -> int:
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
 
-    session_id = json.load(sys.stdin).get("session_id")
+    hook_data = json.load(sys.stdin)
+    session_id = hook_data.get("session_id")
     if not session_id:
         return 0
 
-    path = INSTRUCTIONS_DIR / f"{session_id}.md"
+    directory = instructions_dir(hook_data)
+    if directory is None:
+        return 0
+
+    path = directory / f"{session_id}.md"
     if not path.is_file():
         return 0
 

@@ -183,20 +183,20 @@ def active_vault_name() -> str:
     return name
 
 
-def resolve_vault(
-    config_path: pathlib.Path, vault_override: str | None = None
-) -> tuple[str, pathlib.Path, str]:
-    """Return (vault name, vault directory, vault-relative folder).
-
-    `artifacts.directory` is always a folder path relative to the vault root
-    (empty means the vault root itself) -- never an absolute filesystem path.
-    The vault comes from `vault_override` or the config's `vault_name` when
-    either is set; otherwise it falls back to whichever vault Obsidian
-    currently has focused.
-    """
+def load_config(config_path: pathlib.Path) -> dict:
+    """Load and validate the session-stocker TOML config."""
     if not config_path.exists():
         die(f"config not found: {config_path}")
-    config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    try:
+        return tomllib.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        die(f"failed to read config {config_path}: {exc}")
+
+
+def resolve_vault_from_config(
+    config: dict, vault_override: str | None = None
+) -> tuple[str, pathlib.Path, str]:
+    """Resolve a vault and artifacts directory from an already-loaded config."""
     artifacts = config.get("artifacts", {})
     directory = artifacts.get("directory", "").strip()
     vault_name = vault_override or artifacts.get("vault_name", "").strip() or active_vault_name()
@@ -212,6 +212,13 @@ def resolve_vault(
         die(f"vault {vault_name!r} resolves to {vault_dir}, which is not a readable directory")
 
     return vault_name, vault_dir, directory.strip("/")
+
+
+def resolve_vault(
+    config_path: pathlib.Path, vault_override: str | None = None
+) -> tuple[str, pathlib.Path, str]:
+    """Return (vault name, vault directory, vault-relative folder)."""
+    return resolve_vault_from_config(load_config(config_path), vault_override)
 
 
 def sanitize(title: str) -> str:
@@ -270,8 +277,8 @@ def cmd_overwrite(args: argparse.Namespace) -> None:
 
 def cmd_template(args: argparse.Namespace) -> None:
     config_path = pathlib.Path(args.config)
-    _, vault_dir, _ = resolve_vault(config_path, args.vault)
-    config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    config = load_config(config_path)
+    _, vault_dir, _ = resolve_vault_from_config(config, args.vault)
     template = config.get("artifacts", {}).get("template", "").strip().strip("/")
     if not template:
         die("`artifacts.template` is not set in the config")

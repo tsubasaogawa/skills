@@ -36,7 +36,7 @@ Include only what relates to the next task. Leave out anything unrelated, even i
 ## Writing the file
 
 1. Run `echo "$CLAUDE_CODE_SESSION_ID"` with Bash to get the session ID. If it is empty, do not write anything; say so and stop
-2. Use the Write tool to write the instructions to `<vault root>/.claude/compact-instructions/<session ID>.md`. Overwrite it if it already exists
+2. Use the Write tool to write the instructions to `<current project root>/.claude/compact-instructions/<session ID>.md`. Overwrite it if it already exists
 3. In the chat, say only that the file was written and that the user should run `/compact` without arguments. Do not repeat the instructions
 
 ## How to write the instructions
