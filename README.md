@@ -27,14 +27,15 @@ A collection of personal skills. Each directory is a self-contained skill; its `
 Install a single skill in the current repository:
 
 ```console
-# Example for GitHub Copilot
-gh skill install tsubasaogawa/skills branch-tldr --agent github-copilot
+gh skill install tsubasaogawa/skills branch-tldr
+npx skills add tsubasaogawa/skills --skill branch-tldr
 ```
 
 Install every skill:
 
 ```console
-gh skill install tsubasaogawa/skills --all --agent github-copilot
+gh skill install tsubasaogawa/skills --all
+npx skills add tsubasaogawa/skills --all
 ```
 
 The default installation scope is `project`. Add `--scope user` to make a skill available across your local projects:
