@@ -1,6 +1,7 @@
 ---
 name: preparing-compact
 description: Takes the next task and writes summarization instructions for /compact to a file. Use as "/preparing-compact <task>".
+compatibility: Requires Claude Code.
 disable-model-invocation: true
 ---
 
