@@ -1,0 +1,5 @@
+{
+  "name": "compact-after-prepare",
+  "version": "0.1.0",
+  "description": "Runs /compact with the instructions /preparing-compact wrote, as soon as that turn ends."
+}

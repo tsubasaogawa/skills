@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Write the instructions to a file. When the user runs `/compact` without arguments, the PreCompact hook
 (`scripts/inject_compact_instructions.py`) passes the file to the summarizer as instructions and deletes it after use.
-A skill cannot run `/compact`, so the user runs it.
+A skill cannot run `/compact`. The compact-after-prepare mod bundled with this skill runs it when the turn ends.
 
 ## Arguments
 
@@ -37,7 +37,7 @@ Include only what relates to the next task. Leave out anything unrelated, even i
 
 1. Run `echo "$CLAUDE_CODE_SESSION_ID"` with Bash to get the session ID. If it is empty, do not write anything; say so and stop
 2. Use the Write tool to write the instructions to `<vault root>/.claude/compact-instructions/<session ID>.md`. Overwrite it if it already exists
-3. In the chat, say only that the file was written and that the user should run `/compact` without arguments. Do not repeat the instructions
+3. In the chat, say only that the file was written and that compact will run when this turn ends. If it does not run, the user runs `/compact` without arguments. Do not repeat the instructions
 
 ## How to write the instructions
 
