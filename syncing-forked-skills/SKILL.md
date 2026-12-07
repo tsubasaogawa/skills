@@ -138,7 +138,7 @@ Split the file diff into one patch per hunk, so each can be probed and applied o
 
 ```bash
 git -C <cache> diff <old>..<new> -- <path>/<file> > <patch>
-awk -v out=<scratch>/hunk '/^diff --git/{hdr=""} /^(diff --git|index |--- |\+\+\+ )/{hdr=hdr$0 ORS; next} /^@@/{n++; f=out n ".patch"; printf "%s", hdr > f} n{print > f}' <patch>
+awk -v out=<scratch>/hunk '/^diff --git/{hdr=""} /^(diff --git|index |--- |\+\+\+ )/{hdr=hdr $(0) ORS; next} /^@@/{n++; f=out n ".patch"; printf "%s", hdr > f} n{print > f}' <patch>
 ```
 
 Then drop the hunks the fork already has:
