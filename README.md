@@ -12,6 +12,7 @@ A collection of personal skills. Each directory is a self-contained skill; its `
 | [finding-unused-customizations](finding-unused-customizations/) | List custom skills and subagents unused in recent Claude Code sessions (Claude Code only) |
 | [hacker-news-digest](hacker-news-digest/) | Create a Japanese digest of yesterday's popular Hacker News stories |
 | [japanese-tech-writing](japanese-tech-writing/) | Create and revise natural, clear Japanese technical writing |
+| [nagaiyo](nagaiyo/) | Shorten verbose AI-generated text at a chosen level without losing the core message |
 | [natural-japanese](natural-japanese/) | Write, revise, and score natural Japanese documents (fork of coji/natural-japanese) |
 | [pr-branch-composition-check](pr-branch-composition-check/) | Verify that a PR contains commits only from specified branches or PRs |
 | [preparing-compact](preparing-compact/) | Prepare summarization instructions for the next task before `/compact` |
