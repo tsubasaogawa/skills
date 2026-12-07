@@ -4,7 +4,7 @@ description: 日本語の社内文書、技術文書、ビジネス文書、記�
 license: MIT
 metadata:
     merged-from:
-        - https://github.com/coji/natural-japanese (skills/natural-japanese, refs/tags/v1.6.5)
+        - https://github.com/coji/natural-japanese (skills/natural-japanese, refs/tags/v2.0.0)
         - https://github.com/tsubasaogawa/skills (japanese-tech-writing, refs/heads/main)
         - https://speakerdeck.com/nasuvitz/ai-kusai-bunshou-toha-nanina-no-ka (Kiminori Yokoi「AI 臭い文章とは何なのか」2026-09-28, 短文対句・方向比喩動詞・読点強調・復元テストの規範と tech-writing-norms.md の事例)
     priority: japanese-tech-writing の規範が natural-japanese の「書くときの原則」より優先。既存の文書を直すときは「元にない内容を足さない」と「どの文書でもしないこと」が両者より優先
@@ -71,6 +71,8 @@ name: natural-japanese
 - `/natural-japanese [quick|full] <対象>`：書く・直す (既定)。新しく書くのか、既存の文書を直すのかは対象から判断する
 - `/natural-japanese write [quick|full] <お題や素材>`：新しく書く。§1 から順に進める
 - `/natural-japanese score [quick|full|exp] <ファイル>`：診断だけを行い、文書は書き換えない。最初に `references/diagnose.md` を読む。スコアの算出式と出力の形式はそこにだけ書いてある。診断のあとでリライトを提案してよいが、頼まれるまで直さない
+
+論旨 (主張と根拠の対応、矛盾、前提) の検査だけを頼まれたときは、本家 coji/natural-japanese の `critical-thinking` スキル (`/critical-thinking logic <ファイル>`、`/critical-thinking somosomo <ファイル>`) が入っていれば、そちらに渡す。入っていなければ、文書は書き換えず、§5 の論証点検パスで見つけた穴を指摘として報告する。
 
 モードの指定がなければ、上の基準で選ぶ。自然な言葉での依頼も同じように扱う。「〇〇について書いて」は write、「この文章 AI っぽい?」は score にする。
 

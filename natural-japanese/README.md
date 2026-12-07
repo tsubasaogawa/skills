@@ -4,7 +4,7 @@
 
 ## Origin
 
-Forked from https://github.com/coji/natural-japanese (skills/natural-japanese, v1.6.5, MIT License).
+Forked from https://github.com/coji/natural-japanese (skills/natural-japanese, v2.0.0, MIT License).
 Grateful thanks.
 
 このリポジトリの japanese-tech-writing の規範をマージし、両者が衝突する箇所は japanese-tech-writing 側を優先している。取り込み元と優先順位は `SKILL.md` の frontmatter (`metadata.merged-from`) に記録している。
