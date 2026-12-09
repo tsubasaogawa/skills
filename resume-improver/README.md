@@ -6,6 +6,7 @@ This skill diagnoses, revises, and restructures Japanese resumes and CVs so recr
 
 - Creates a reverse-chronological summary that foregrounds recent strengths
 - Clarifies evidence, metrics, and the candidate's individual contribution
+- Checks the evidence for supplied job requirements without assuming missing experience
 - Separates detailed evidence into an appendix to balance readability and accuracy
 - Does not invent missing facts; marks information that needs confirmation
 
@@ -20,3 +21,7 @@ Draft application materials from these accomplishment notes.
 ```
 
 Including the target role, seniority, or expertise to emphasize produces a more tailored result. See [SKILL.md](SKILL.md) for detailed input and output handling.
+
+## Reference
+
+- [エンジニアの書類選考で職務経歴書をどう読むか](https://blog.takehata-engineer.com/entry/reviewing-engineer-resumes)
