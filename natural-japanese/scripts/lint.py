@@ -1874,6 +1874,7 @@ READING_LOAD_CATEGORIES: set[str] = {
     "double_negative",
     "no_chain",
     "sentence_in_paren",
+    "sentence_per_line",
 }
 
 _KANJI_RUN_RE = re.compile(rf"[一-鿿々]{{{READING_LOAD_KANJI_RUN_MAX + 1},}}")
@@ -2197,6 +2198,56 @@ def detect_sentence_in_paren(raw_text: str) -> list[Finding]:
     return findings
 
 
+READING_LOAD_SENTENCE_PER_LINE_MIN_RUN = 3
+
+
+def _is_single_sentence_line(line: str) -> bool:
+    """地の文で、文が 1 つだけの行かを返す。見出し、箇条書き、表、引用、字下げのコードは除く。"""
+    stripped = _blank_inline_code_spans(line).strip()
+    if not stripped or line.startswith("    "):
+        return False
+    if stripped.startswith(("|", ">")) or _HEADING_RE.match(line) or _LIST_ITEM_RE.match(line):
+        return False
+    return stripped.endswith("。") and stripped.count("。") == 1
+
+
+def detect_sentence_per_line(raw_text: str) -> list[Finding]:
+    """1 文ずつ改行した地の文が続く箇所を指さす。
+
+    空行を挟まずに、文が 1 つだけの行が READING_LOAD_SENTENCE_PER_LINE_MIN_RUN 行以上続いたら、
+    先頭の行に 1 件だけ出す。空行、見出し、箇条書き、表、引用、コードブロックは連続を切る。
+    独立した事実や手順を並べた行でも出るので、直すかどうかは行どうしがつながっているかで決める。
+    """
+    findings: list[Finding] = []
+    run: list[tuple[int, str]] = []
+    in_fence = False
+
+    def flush() -> None:
+        if len(run) >= READING_LOAD_SENTENCE_PER_LINE_MIN_RUN:
+            first_no, first_line = run[0]
+            findings.append(
+                Finding(
+                    line=first_no,
+                    category="sentence_per_line",
+                    excerpt=first_line.strip()[:60],
+                    severity="info",
+                    detail=f"1 文ずつ改行した行が {len(run)} 行続いている (L{first_no}〜L{run[-1][0]})。段落のまとまりが見えない",
+                )
+            )
+        run.clear()
+
+    for no, line in iter_lines_with_no(mask_html_comments(raw_text)):
+        if _CODE_FENCE_RE.match(line):
+            in_fence = not in_fence
+            flush()
+        elif in_fence or not _is_single_sentence_line(line):
+            flush()
+        else:
+            run.append((no, line))
+    flush()
+    return findings
+
+
 def run_reading_load(raw_text: str, genre: str | None = None) -> tuple[list[Finding], dict]:
     """読みにくそうな箇所の検査だけを実行する。
 
@@ -2221,6 +2272,7 @@ def run_reading_load(raw_text: str, genre: str | None = None) -> tuple[list[Find
     # 「〜ことができる」は生成AIらしさではなく冗長さの指摘として、このレーンで出す。
     findings += detect_translationese_morph(tokenized)
     findings += detect_sentence_in_paren(raw_text)
+    findings += detect_sentence_per_line(raw_text)
     findings.sort(key=lambda f: f.line)
     attach_hints(findings)
     stats = {
@@ -2288,6 +2340,7 @@ HINTS = {
     "numbered_phase_structure": "内容がもともと段階を持つときだけ番号を付ける",
     "high_emoji_symbol_density": "絵文字や装飾記号を外す。区分のラベルとして働いているものだけ残す",
     "sentence_too_long": "主張が二つ以上あれば、主張ごとに文を分ける。分けて字数が増えるのはかまわない。元にない接続の言葉は足さない",
+    "sentence_per_line": "理由、経過、帰結のように前後の行とつながって一つの話をしている行なら、話のまとまりごとに 1 行の段落へまとめる。文の順序と言葉は変えない。互いに独立した事実を並べた行、議事録、手順の列挙なら残す",
     "kanji_run": "ひらがなを交えて開く（「再送抑制機能」→「再送を止める機能」）。固有名詞はそのままでよい",
     "buried_list": "箇条書きに開く。各項目を「太字: 説明」の形にはしない",
     "double_negative": "肯定の形に直すなら、真偽が反転していないかを必ず確かめる（「招かないとは言えない」は「招くことがある」）。控えめに言うことが意図なら触らない",
