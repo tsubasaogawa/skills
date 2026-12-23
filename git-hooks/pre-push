@@ -1,0 +1,12 @@
+#!/bin/sh
+# private-terms-hook
+set -eu
+root=$(git rev-parse --show-toplevel)
+input=$(mktemp)
+trap 'rm -f "$input"' EXIT HUP INT TERM
+cat > "$input"
+python3 "$root/tools/check_private_terms.py" push < "$input"
+previous=$(dirname "$0")/pre-push.previous
+if [ -x "$previous" ]; then
+    "$previous" "$@" < "$input"
+fi

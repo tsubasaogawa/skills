@@ -1,0 +1,9 @@
+#!/bin/sh
+# private-terms-hook
+set -eu
+root=$(git rev-parse --show-toplevel)
+python3 "$root/tools/check_private_terms.py" staged
+previous=$(dirname "$0")/pre-commit.previous
+if [ -x "$previous" ]; then
+    exec "$previous" "$@"
+fi

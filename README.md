@@ -56,3 +56,32 @@ Convert this destroy plan into an equivalent create plan.
 ```
 
 See each skill's `README.md` for its arguments, configuration, and examples.
+
+## Private-term checks
+
+Contributors can check for terms that should not be published using the Git hooks in `git-hooks/`.
+The checks require Python 3.9 or later and read private regular expressions from local files;
+do not commit those files. By default, the checks use `~/.config/git/sensitive-patterns`, with one
+Python regular expression per line. Empty lines and lines starting with `#` are ignored.
+
+To use other rule files, configure one or more paths in the local Git configuration:
+
+```console
+git config --local --add privateTerms.patternFile /path/to/patterns.txt
+git config --local --add privateTerms.patternFile /path/to/patterns.json
+python3 tools/install_private_term_hooks.py
+```
+
+JSON files must contain an object with a non-empty `patterns` array of regular expressions. Once
+configured, the listed files replace the default path. Missing, empty, or invalid rule files block
+commits and pushes. The installer preserves existing hooks as `*.previous` and runs them after the
+new checks; it refuses to overwrite an existing backup.
+
+The hooks check staged file names and contents, commit authors and messages, and the refs and
+commits being pushed, including intermediate commits and annotated tags. Forcibly staged ignored
+files and submodules are rejected. A new branch is checked from its beginning. A push whose remote
+tip is unavailable locally is checked without excluding older commits.
+
+These checks only cover configured patterns and decode content as UTF-8. They cannot inspect
+encrypted data or reliably inspect binary formats, and they do not cover GitHub web edits, PR or
+Issue text, or commands that bypass Git hooks. Review changes before publishing them.
