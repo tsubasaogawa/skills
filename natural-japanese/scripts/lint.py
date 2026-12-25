@@ -2533,24 +2533,19 @@ def print_reading_load_report(findings: list[Finding], stats: dict) -> None:
     print("※ 直し方は SKILL.md §5「読みやすさの点検」に従う。")
 
 
-def print_paragraph_sheet(text: str) -> None:
-    """段落ごとの確認(SKILL.md §3)の一覧を出す。判断はしない。
+def print_next_steps(path: Path, text: str) -> None:
+    """既存の文書を直すときに、このあと行う段落ごとの確認と仕上げの検査を示す。
 
-    文書を通して読むだけだと、モデルは「もう読みやすい」と判断して段落ごとの確認を
-    飛ばす。別のコマンドにすると実行を省かれるので、毎回実行される lint の出力に含める。
+    段落の全文をここに並べると出力が文書の倍の長さになり、呼び出し側が後半を切り捨てる。
+    段落の数だけを出し、全文の一覧は paragraphs.py に任せる。
     """
     from paragraphs import split_units
 
-    units = split_units(text)
-    print(f"=== 段落ごとの確認(全 {len(units)} 段落。既存の文書を直すときは必須。SKILL.md §3) ===")
-    print("1段落ずつ、動詞と名詞をすべて見て、§3「読み手が何のことか分からない言い回し」の型に当たるものを")
-    print("「番号: 言い回し → 指しているもの(元の文書やコードにある事実・名前)」の形で書き出す。")
-    print("当たらない段落は「番号: なし」と書く。最後の段落まで書き出してから直す。途中で省かない。")
-    print()
-    for u in units:
-        body = u["text"].replace("\n", " / ")
-        print(f"[{u['no']}] L{u['line']} {u['kind']}: {body}")
-    print()
+    print(f"=== 既存の文書を直すとき: 段落ごとの確認(全 {len(split_units(text))} 段落、SKILL.md §3) ===")
+    print("直し始める前に全段落を見て、直す言い回しだけを記録ファイルに 1 行 1 件で書く。")
+    print("    L12: 「元の文書の言い回し」 → 指しているもの")
+    print("直したら、記録ファイルと直す前の写しを渡して仕上げの検査を行う(SKILL.md §6)。")
+    print(f"    lint.py --finish --original <直す前の写し> --phrases <記録ファイル> '{path}'")
 
 
 def main() -> int:
@@ -2596,6 +2591,13 @@ def main() -> int:
             "自然度スコアにも --baseline 比較にも含まれない"
         ),
     )
+    parser.add_argument(
+        "--finish",
+        action="store_true",
+        help="直し終えた文書の検査(lint の再実行、calques、newfacts、整形)を 1 回で行い、短く出力する",
+    )
+    parser.add_argument("--original", type=Path, help="--finish で比べる、直す前の文書の写し")
+    parser.add_argument("--phrases", type=Path, help="--finish で照らし合わせる、段落ごとの確認の記録ファイル")
     args = parser.parse_args()
 
     # 「文章の中身に関する判断」と「そもそも実行できない入力エラー」は区別する。
@@ -2605,6 +2607,19 @@ def main() -> int:
     if err is not None:
         print(err, file=sys.stderr)
         return 1
+
+    if args.finish:
+        import finish
+
+        extra = []
+        for p in (args.original, args.phrases):
+            body, err = read_source_file(p) if p else (None, None)
+            if err is not None:
+                print(err, file=sys.stderr)
+                return 1
+            extra.append(body)
+        finish.run(args.file, text, *extra, args.genre)
+        return 0
 
     baseline_data = None
     if args.baseline is not None:
@@ -2669,7 +2684,7 @@ def main() -> int:
         print_human_report(args.file, findings, stats, baseline_summary)
         if reading_load_findings is not None:
             print_reading_load_report(reading_load_findings, reading_load_stats or {})
-        print_paragraph_sheet(text)
+        print_next_steps(args.file, text)
 
     # lint であって CI ゲートではない。文章の検出結果は件数に関わらず常に exit 0 とし、
     # 修正するかどうかの判断は人間（または後続の AI 自己点検フロー）に委ねる。
