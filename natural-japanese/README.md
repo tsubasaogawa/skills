@@ -26,7 +26,8 @@ Grateful thanks.
 `scripts/` の静的検知は `uv run` で実行する。依存 (sudachipy など) はスクリプトの inline metadata から自動解決される。
 
 ```console
-uv run scripts/lint.py --json --reading-load <file>
+uv run scripts/lint.py --reading-load <file>
+uv run scripts/lint.py --finish --original <直す前の写し> --phrases <記録ファイル> <直した文書>
 uv run scripts/outline.py <file>
 uv run scripts/terms.py <file>
 uv run scripts/paragraphs.py <file>
